@@ -6,6 +6,11 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
+      # Local-dev convenience: browse and edit without logging in.
+      # Remove these three lines for anything shared or internet-facing.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
       # Feature toggles for the new provisioning system (default-on in v13+,
       # set explicitly so this also works on Grafana 12.x images)
       GF_FEATURE_TOGGLES_ENABLE: provisioning,kubernetesDashboards

@@ -18,8 +18,10 @@ path instead of GitHub — no remote or webhook needed):
 docker compose up -d
 ```
 
-Open http://localhost:3000 (admin / admin), edit the **Example Dashboard**,
-press **Save**. The file updates immediately:
+Open http://localhost:3000 — no login needed (anonymous access with an Admin
+role is enabled for local development; remove the three `GF_AUTH_*` lines in
+`docker-compose.yml` to restore the login page, admin / admin). Edit the
+**Example Dashboard**, press **Save**. The file updates immediately:
 
 ```sh
 git diff dashboards/
