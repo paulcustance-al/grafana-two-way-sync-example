@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 5s
+  # Prometheus 3 negotiates UTF-8 metric names with the OTel exporter, which
+  # yields dotted names (http.server.request.duration). The dashboard queries
+  # the classic underscored names, so force the legacy naming scheme.
+  metric_name_validation_scheme: legacy
+
+scrape_configs:
+  - job_name: webapi
+    static_configs:
+      - targets: ["webapi:8080"]
+        # The dashboard filters every query by these labels (in OTLP setups
+        # they come from resource attributes; with a direct Prometheus scrape
+        # we attach them here). Keep them in step with the resource attributes
+        # in app/Program.cs.
+        labels:
+          service_name: webapi
+          service_version: 1.0.0
+          deployment_environment: local
+          host_name: webapi

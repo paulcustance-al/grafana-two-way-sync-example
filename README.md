@@ -29,6 +29,38 @@ git add dashboards/ && git commit -m "Update dashboard"
 Dashboards created new in the UI get their own file. To delete a dashboard,
 delete its JSON file; Grafana removes it on the next sync.
 
+## The example app and dashboard
+
+The stack includes a .NET 8 minimal Web API ([`app/`](app/)) instrumented with
+OpenTelemetry, displayed by the community dashboard
+[OpenTelemetry dotnet webapi (20568)](https://grafana.com/grafana/dashboards/20568-opentelemetry-dotnet-webapi/)
+([`dashboards/otel-dotnet-webapi.json`](dashboards/otel-dotnet-webapi.json)):
+
+- **Metrics** are exposed on `http://localhost:8080/metrics` by the OTel
+  Prometheus exporter and scraped by **Prometheus**
+  (http://localhost:9090). ASP.NET Core, Kestrel, HTTP client, runtime, and
+  process instrumentation cover every panel in the dashboard.
+- **Logs** are pushed over OTLP to **Loki** (http://localhost:3100), which
+  feeds the dashboard's Logs row.
+- A `traffic` container hits the API (including a 404 and a failing
+  endpoint) every couple of seconds so the panels have data.
+
+Three deliberate compatibility choices, worth knowing before upgrading
+anything:
+
+- The app targets **net8.0**: the runtime instrumentation emits the
+  `process_runtime_dotnet_*` metric names this dashboard queries; on .NET 9+
+  it switches to the new `dotnet_*` semconv names.
+- Prometheus runs with `metric_name_validation_scheme: legacy`
+  ([`prometheus/prometheus.yml`](prometheus/prometheus.yml)): Prometheus 3
+  otherwise negotiates UTF-8 names with the exporter and stores dotted names
+  (`http.server.request.duration`) the dashboard can't find.
+- The dashboard filters everything by `service_name` / `service_version` /
+  `deployment_environment` / `host_name` labels. In OTLP-collector setups
+  those come from resource attributes; with a direct scrape they're attached
+  as static labels in the Prometheus scrape config — keep them in step with
+  the resource attributes in [`app/Program.cs`](app/Program.cs).
+
 ## How it fits together
 
 - [`docker-compose.yml`](docker-compose.yml) — Grafana 13 with:

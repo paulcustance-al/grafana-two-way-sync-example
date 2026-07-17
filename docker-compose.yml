@@ -16,6 +16,8 @@ services:
       # The dashboards live in your git repo and are two-way synced:
       # file edits appear in Grafana, UI saves are written back here.
       - ./dashboards:/usr/share/grafana/git-dashboards
+      # Datasources still use classic (one-way) provisioning
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
 
   # One-shot bootstrap: registers ./dashboards as a provisioning repository
   # via the API (same as Administration > Provisioning in the UI). Exits
@@ -32,3 +34,48 @@ services:
       - ./setup/create-repository.sh:/create-repository.sh:ro
     entrypoint: ["/bin/sh", "/create-repository.sh"]
     restart: "no"
+
+  # .NET Web API instrumented with OpenTelemetry; metrics on /metrics
+  # (Prometheus format), logs pushed to Loki via OTLP
+  webapi:
+    build: ./app
+    ports:
+      - "8080:8080"
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://loki:3100/otlp
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    depends_on:
+      - loki
+
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  loki:
+    image: grafana/loki:3.5.0
+    ports:
+      - "3100:3100"
+
+  # Continuous traffic so the dashboard has data to show
+  traffic:
+    image: curlimages/curl:8.13.0
+    depends_on:
+      - webapi
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        i=0
+        while true; do
+          i=$$((i + 1))
+          curl -s http://webapi:8080/weatherforecast > /dev/null
+          curl -s http://webapi:8080/rolldice/alice > /dev/null
+          curl -s http://webapi:8080/aggregate > /dev/null
+          curl -s http://webapi:8080/does-not-exist > /dev/null
+          if [ $$((i % 5)) = 0 ]; then curl -s http://webapi:8080/error > /dev/null; fi
+          sleep 2
+        done
+    restart: unless-stopped
