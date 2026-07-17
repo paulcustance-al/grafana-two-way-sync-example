@@ -1,0 +1,30 @@
+services:
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      # Provisioning config: tells Grafana to load dashboards from a folder
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      # The dashboards themselves — this folder lives in your git repo
+      - ./dashboards:/var/lib/grafana/dashboards
+
+  # Sidecar: polls the Grafana API and writes UI edits back into ./dashboards/*.json
+  dashboard-sync:
+    image: python:3.12-alpine
+    depends_on:
+      - grafana
+    environment:
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_USER: admin
+      GRAFANA_PASSWORD: admin
+      DASHBOARD_DIR: /dashboards
+      POLL_SECONDS: "5"
+    volumes:
+      - ./dashboards:/dashboards
+      - ./sync/sync.py:/sync.py:ro
+    command: python /sync.py
+    restart: unless-stopped

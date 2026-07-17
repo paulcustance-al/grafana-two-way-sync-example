@@ -1,0 +1,31 @@
+{
+  "panels": [
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "# Edit me in the Grafana UI\n\nSave your change, and within a few seconds it will appear in `dashboards/example.json`, ready to commit.",
+        "mode": "markdown"
+      },
+      "title": "Hello from git",
+      "type": "text"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "git-managed"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Example Dashboard",
+  "uid": "example-dashboard"
+}
