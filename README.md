@@ -33,7 +33,7 @@ delete its JSON file; Grafana removes it on the next sync.
 
 ## The example app and dashboard
 
-The stack includes a .NET 8 minimal Web API ([`app/`](app/)) instrumented with
+The stack includes a .NET 10 minimal Web API ([`app/`](app/)) instrumented with
 OpenTelemetry, displayed by the community dashboard
 [OpenTelemetry dotnet webapi (20568)](https://grafana.com/grafana/dashboards/20568-opentelemetry-dotnet-webapi/)
 ([`dashboards/otel-dotnet-webapi.json`](dashboards/otel-dotnet-webapi.json)):
@@ -50,9 +50,13 @@ OpenTelemetry, displayed by the community dashboard
 Three deliberate compatibility choices, worth knowing before upgrading
 anything:
 
-- The app targets **net8.0**: the runtime instrumentation emits the
-  `process_runtime_dotnet_*` metric names this dashboard queries; on .NET 9+
-  it switches to the new `dotnet_*` semconv names.
+- `OpenTelemetry.Instrumentation.Runtime` is pinned to **1.9.0**: from 1.10
+  the package uses the runtime's built-in `System.Runtime` meter on .NET 9+,
+  which renames every metric to the new `dotnet_*` semconv names — but this
+  dashboard (including the `service_name` variable that all panels depend
+  on) queries the old `process_runtime_dotnet_*` names, which 1.9.0 emits on
+  any runtime version. If you upgrade the pin, switch to a dashboard built
+  for the new names, e.g. the ASP.NET Core OTel dashboards for .NET 9+.
 - Prometheus runs with `metric_name_validation_scheme: legacy`
   ([`prometheus/prometheus.yml`](prometheus/prometheus.yml)): Prometheus 3
   otherwise negotiates UTF-8 names with the exporter and stores dotted names

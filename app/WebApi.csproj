@@ -1,10 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <!-- net8.0 matters: OpenTelemetry.Instrumentation.Runtime emits the
-         process_runtime_dotnet_* metric names the dashboard queries on
-         .NET 8, but switches to the new dotnet_* names on .NET 9+. -->
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -17,7 +14,13 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.17.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.17.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Process" Version="1.17.0-rc.1" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.17.0" />
+    <!-- Pinned to 1.9.0: from 1.10 the package uses the runtime's built-in
+         System.Runtime meter on .NET 9+, which renames every metric to the
+         new dotnet_* semconv names — but dashboard 20568 (and its
+         service_name template variable) query the old
+         process_runtime_dotnet_* names. 1.9.0 keeps the old names on any
+         runtime version. -->
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.9.0" />
   </ItemGroup>
 
 </Project>
