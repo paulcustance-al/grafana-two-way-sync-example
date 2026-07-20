@@ -23,6 +23,8 @@ services:
       - ./dashboards:/usr/share/grafana/git-dashboards
       # Datasources still use classic (one-way) provisioning
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      # Feature-toggle keys can only be set in the ini file, not via env vars
+      - ./grafana/grafana.ini:/etc/grafana/grafana.ini:ro
 
   # One-shot bootstrap: registers ./dashboards as a provisioning repository
   # via the API (same as Administration > Provisioning in the UI). Exits
