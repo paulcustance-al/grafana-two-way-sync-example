@@ -28,8 +28,13 @@ git diff dashboards/
 git add dashboards/ && git commit -m "Update dashboard"
 ```
 
-Dashboards created new in the UI get their own file. To delete a dashboard,
-delete its JSON file; Grafana removes it on the next sync.
+The repository appears in Grafana as a **Git dashboards** folder. To create a
+**new** dashboard that's managed by the repository, save it into that folder:
+the save dialog switches to the provisioned flow (it asks for a filename) and
+writes the JSON file alongside the others. Dashboards saved anywhere else go
+to Grafana's database only — that's how you keep scratch dashboards out of
+git. To delete a managed dashboard, delete its JSON file; Grafana removes it
+on the next sync.
 
 ## The example app and dashboard
 
@@ -103,10 +108,11 @@ curl -u admin:admin -H 'Content-Type: application/json' \
 - File → Grafana sync runs on a ~60s cycle for local paths (UI saves hit the
   file instantly). If both sides change in the same window, the repository
   (file) side wins on the next pull.
-- `folderless` sync maps the whole instance to the flat directory. Use
-  `"target": "folder"` in the bootstrap script to sync into a single Grafana
-  folder instead, and note that full-instance sync blocks creating alerts
-  and library panels.
+- The sync target is `folder`: everything in `dashboards/` lives under the
+  "Git dashboards" folder, and new dashboards saved into that folder become
+  repository-managed. The alternative `folderless` target imports files at
+  the instance root instead, but new UI dashboards then default to plain
+  database saves — there's no folder to opt them into the repository.
 - Not available on Grafana Cloud (it has Git Sync to GitHub instead).
 - The example uses admin/admin basic auth for bootstrap — swap in a
   service-account token for anything beyond local use.
